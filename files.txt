@@ -2,3 +2,7 @@ audit.py checktraining.py color15.py flow15.py inspect15.py learn15.py media15.p
 test_modes16.py
 motion16.py
 test_motion16.py
+motion17.py
+test_motion17.py
+model18.py restore18.py
+test18.py
