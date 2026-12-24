@@ -1,0 +1,6 @@
+*
+!/*.py
+!/README.md
+!/files.txt
+!/clips.sh
+!/.gitignore
