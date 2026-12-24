@@ -6,7 +6,7 @@ Varsayılan yöntem V14 0,6. Çıkarım tek bir düşük çözünürlüklü klip
 
 This repository contains source code only. Run tests from the repository root. Five tests require local assets and are skipped when those files are absent. Contributions are welcome via pull requests. Please keep personal paths, media, datasets, credentials and checkpoints out of Git.
 
-**Yerel dosyalar** — Tüm video modları kök dizinde orijinal V14 `detail14.pt` dosyasını gerektirir. CNN ayrıca `model/best.pt` ister. Denetim için `validation.csv` gerekir. Bu dosyalar ve deney sonuçları depoya dahil değildir. Yalnızca güvendiğiniz yerel ağırlıkları kullanın.
+**Yerel dosyalar** — Varsayılan v14, off, on ve adaptive modları kök dizinde orijinal V14 `detail14.pt` dosyasını gerektirir. CNN yalnızca kendi V15 ağırlığını ister. Ağırlıksız deneme için `python v15.py input.mp4 baseline --modes cubic` çalıştırın. Denetim için `validation.csv` gerekir. Bu dosyalar ve deney sonuçları depoya dahil değildir. Yalnızca güvendiğiniz yerel ağırlıkları kullanın.
 
 ## Kurulum
 

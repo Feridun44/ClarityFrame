@@ -4,7 +4,7 @@
 
 ClarityFrame is a local video restoration prototype for animation. It uses PyTorch, OpenCV and FFmpeg to compare single-frame enhancement with motion-aligned neighboring frames. An 848×480 input produces 1920×1080 video. Fast motion can still look blurry.
 
-**Source-only release.** You can run 16 tests without downloading any weights. Every video mode currently loads the original `detail14.pt` next to `v15.py`, including the bicubic baseline. The repository does not distribute this file or a recipe for rebuilding it. CNN mode also needs a V15 checkpoint. Use only trusted local weights.
+**Source-only release.** You can run 19 tests without downloading any weights. Run `python v15.py input.mp4 baseline --modes cubic` without weights. CNN needs only a trusted V15 checkpoint. The default v14, off, on and adaptive modes require the original `detail14.pt` beside `v15.py`. No weights are distributed.
 
 ## Set up and test
 
@@ -18,7 +18,7 @@ python -m unittest -v
 ruff check $(cat files.txt)
 ```
 
-Five tests skip when local assets are absent. Place both `detail14.pt` and the original numeric `validation.csv` in the repository root to run all 21. CPU and Apple Silicon MPS have been tested. CUDA is unverified.
+Five tests skip when local assets are absent. Place both `detail14.pt` and the original numeric `validation.csv` in the repository root to run all 24. CPU and Apple Silicon MPS have been tested. CUDA is unverified.
 
 ## Compare modes
 
