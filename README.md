@@ -62,3 +62,14 @@ Run `python v15.py input.mp4 trial --modes cnn motion16 --checkpoint model/best.
 ## V17 experiment
 
 Use `--modes cnn motion16 motion17 --checkpoint model/best.pt` with the V15 CLI. The new mode reuses the CNN, then steepens coherent luminance edges where neighboring frames show sustained change. This is experimental sharpening, not a newly trained model. The default is unchanged. On 15 timestamp samples per pair, two mostly static pairs showed no change before encoding. A third pair lost 0.107 dB mean luma PSNR versus CNN. Avoid assuming the stronger edges represent recovered detail.
+
+## V18 local model
+
+Use Python 3.12 with the dependencies listed above. The V18 model is independent of V14 and V15 weights. Keep trained checkpoints private.
+
+    python model18.py net.pt low1.mp4 high1.mp4 low2.mp4 high2.mp4
+    python v15.py input.mp4 new-output --modes v18base v18 --checkpoint net.pt
+
+Training expects synchronized, constant-rate pairs with matching crop and duration. Use a fresh checkpoint path. It samples 48 timestamps per pair and rejects frames with mean low-resolution luma mismatch of 7 or more. The model learns a 2x luma residual from real pairs and simulated linear blur. It processes each frame independently. The v18base mode applies the model with local bounds. The v18 mode adds local contrast and a mild midtone adjustment to reduce a washed-out appearance. This is not physical haze estimation.
+
+The first local run used 5,149 patches from three pairs, seed 18 and 1,500 optimization steps. A separate clip was evaluated at 15 timestamps with and without synthetic directional blur. Unencoded 2x luma PSNR averaged 29.90 dB for v18base versus 29.27 for V15 without added blur, and 26.26 versus 25.94 with blur. The contrast variant scored 28.79 and 26.01. These results do not measure true motion recovery on the battle clip or temporal stability.

@@ -78,6 +78,14 @@ def run(path, folder, modes, dev="auto", strength=0.6, checkpoint=None):
 
         cnn = loadnet(checkpoint, dev)
 
+    if set(modes) & {"v18", "v18base"}:
+        from restore18 import load, enhance
+
+        if not checkpoint or not Path(checkpoint).is_file():
+            raise FileNotFoundError("V18 requires its own --checkpoint")
+        if set(modes) & {"cnn", "motion16", "motion17"}:
+            raise ValueError("Run V18 separately with its own checkpoint")
+        model18 = load(checkpoint, dev)
     folder.mkdir(exist_ok=False)
 
     def stream():
@@ -124,6 +132,14 @@ def run(path, folder, modes, dev="auto", strength=0.6, checkpoint=None):
                         v[:, :, 0] = restore(learned, (left_link, r))
                     else:
                         v[:, :, 0] = learned
+                elif m in {"v18", "v18base"}:
+                    v[:, :, 0] = enhance(
+                        model18,
+                        a,
+                        dev,
+                        strength / 0.6 * 0.85,
+                        clarity=0.12 if m == "v18" else 0,
+                    )
                 elif m == "adaptive":
                     v[:, :, 0] = predict(
                         b, adj, strength * (0.65 + 0.35 * unit(limit(a) / 14))
@@ -166,6 +182,8 @@ if __name__ == "__main__":
             "cnn",
             "motion16",
             "motion17",
+            "v18",
+            "v18base",
         ],
         default=["v14"],
     )
