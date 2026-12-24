@@ -1,6 +1,10 @@
 *
 !/*.py
 !/README.md
+!/README.tr.md
+!/LICENSE
+!/CONTRIBUTING.md
+!/ROADMAP.md
 !/files.txt
 !/clips.sh
 !/.gitignore
