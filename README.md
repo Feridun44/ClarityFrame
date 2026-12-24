@@ -54,3 +54,7 @@ Pass `--checkpoint training/best.pt` for CNN inference. This training step does 
 ## License
 
 [MIT](LICENSE) covers the project code. Third-party dependencies, external weights and footage have their own terms.
+
+## V16 motion experiment
+
+Run `python v15.py input.mp4 trial --modes cnn motion16 --checkpoint model/best.pt` to compare the same CNN output with and without a directional correction. The correction uses flow confidence and a local intensity bound. It skips unreliable motion and caps changes at seven luma levels before resizing. A synthetic blurred edge improved in testing, but real footage has not shown a consistent gain. The default mode is unchanged.

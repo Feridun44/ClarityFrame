@@ -1,3 +1,4 @@
+from motion16 import restore
 import argparse
 import time
 import resource
@@ -67,7 +68,7 @@ def run(path, folder, modes, dev="auto", strength=0.6, checkpoint=None):
             torch.load(DETAIL_PATH, map_location="cpu", weights_only=True)
         )
         net.eval().to(dev, memory_format=torch.channels_last)
-    if "cnn" in modes:
+    if set(modes) & {"cnn", "motion16"}:
         if not checkpoint or not Path(checkpoint).is_file():
             raise FileNotFoundError(
                 "CNN requires --checkpoint pointing to an existing V15 model"
@@ -89,7 +90,7 @@ def run(path, folder, modes, dev="auto", strength=0.6, checkpoint=None):
     try:
         for m in modes:
             enc[m] = Encoder(folder / (m + ".mp4"), path, meta, size)
-        need = set(modes) & {"on", "adaptive", "cnn"}
+        need = set(modes) & {"on", "adaptive", "cnn", "motion16"}
         seq = (
             windows(stream())
             if need
@@ -104,14 +105,19 @@ def run(path, folder, modes, dev="auto", strength=0.6, checkpoint=None):
                 if set(modes) & {"on", "adaptive"}
                 else d
             )
+            learned = None
             for m in modes:
                 v = base.copy()
                 b = base[:, :, 0]
-                if m == "cnn":
-                    x = features(
-                        a, p[0] if p else None, q[0] if q else None, left_link, r
+                if m in {"cnn", "motion16"}:
+                    if learned is None:
+                        x = features(
+                            a, p[0] if p else None, q[0] if q else None, left_link, r
+                        )
+                        learned = predict(b, correct(cnn, x, dev), strength)
+                    v[:, :, 0] = (
+                        learned if m == "cnn" else restore(learned, (left_link, r))
                     )
-                    v[:, :, 0] = predict(b, correct(cnn, x, dev), strength)
                 elif m == "adaptive":
                     v[:, :, 0] = predict(
                         b, adj, strength * (0.65 + 0.35 * unit(limit(a) / 14))
@@ -145,7 +151,7 @@ if __name__ == "__main__":
     a.add_argument(
         "--modes",
         nargs="+",
-        choices=["cubic", "v14", "off", "on", "adaptive", "cnn"],
+        choices=["cubic", "v14", "off", "on", "adaptive", "cnn", "motion16"],
         default=["v14"],
     )
     a.add_argument("--device", default="auto", choices=["auto", "cpu", "mps", "cuda"])
