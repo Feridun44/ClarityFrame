@@ -48,31 +48,41 @@ def output(z, size):
     return cv.resize(b, size, interpolation=cv.INTER_LANCZOS4)
 
 
+DETAIL_PATH = Path(__file__).with_name("detail14.pt")
+
+
 def run(path, folder, modes, dev="auto", strength=0.6, checkpoint=None):
     meta = probe(path)
     folder = Path(folder)
-    folder.mkdir(exist_ok=False)
     size = geometry(meta[0]["width"], meta[0]["height"])
     dev = device(dev)
-    net = Detail()
-    net.load_state_dict(
-        torch.load(
-            Path(__file__).with_name("detail14.pt"),
-            map_location="cpu",
-            weights_only=True,
+    net = None
+    if set(modes) & {"v14", "off", "on", "adaptive"}:
+        if not DETAIL_PATH.is_file():
+            raise FileNotFoundError(
+                "Place detail14.pt beside v15.py or use --modes cubic"
+            )
+        net = Detail()
+        net.load_state_dict(
+            torch.load(DETAIL_PATH, map_location="cpu", weights_only=True)
         )
-    )
-    net.eval().to(dev, memory_format=torch.channels_last)
+        net.eval().to(dev, memory_format=torch.channels_last)
     if "cnn" in modes:
+        if not checkpoint or not Path(checkpoint).is_file():
+            raise FileNotFoundError(
+                "CNN requires --checkpoint pointing to an existing V15 model"
+            )
         from learn15 import loadnet, features
 
         cnn = loadnet(checkpoint, dev)
+
+    folder.mkdir(exist_ok=False)
 
     def stream():
         for x in frames(path, meta[3]):
             z = cv.cvtColor(x, cv.COLOR_BGR2YCrCb)
             a = z[:, :, 0].copy()
-            yield a, z, correct(net, a, dev)
+            yield a, z, correct(net, a, dev) if net is not None else None
 
     enc = {}
     start = time.time()
@@ -91,7 +101,7 @@ def run(path, folder, modes, dev="auto", strength=0.6, checkpoint=None):
                 temporal(
                     a, d, [(p[2] if p else None, left_link), (q[2] if q else None, r)]
                 )
-                if need
+                if set(modes) & {"on", "adaptive"}
                 else d
             )
             for m in modes:

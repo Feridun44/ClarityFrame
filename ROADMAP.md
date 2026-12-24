@@ -4,7 +4,7 @@ These milestones are proposals. V15 remains the comparison baseline.
 
 ## 1. Make evaluation reproducible
 
-- [ ] Load weights only for modes that need them. Test cubic on a clean clone with a synthetic clip and verify clear errors for missing checkpoints.
+- [x] Load weights only for modes that need them. Test cubic on a clean clone with a synthetic clip and verify clear errors for missing checkpoints.
 - [ ] Verify frame timing, alignment, crop and color range for paired clips. Split by source video before extracting patches.
 - [ ] Freeze a held-out set covering rapid pans, combat, static textures and scene cuts. Record frame ranges and settings without publishing footage.
 
