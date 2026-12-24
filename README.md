@@ -58,3 +58,7 @@ Pass `--checkpoint training/best.pt` for CNN inference. This training step does 
 ## V16 motion experiment
 
 Run `python v15.py input.mp4 trial --modes cnn motion16 --checkpoint model/best.pt` to compare the same CNN output with and without a directional correction. The correction uses flow confidence and a local intensity bound. It skips unreliable motion and caps changes at seven luma levels before resizing. A synthetic blurred edge improved in testing, but real footage has not shown a consistent gain. The default mode is unchanged.
+
+## V17 experiment
+
+Use `--modes cnn motion16 motion17 --checkpoint model/best.pt` with the V15 CLI. The new mode reuses the CNN, then steepens coherent luminance edges where neighboring frames show sustained change. This is experimental sharpening, not a newly trained model. The default is unchanged. On 15 timestamp samples per pair, two mostly static pairs showed no change before encoding. A third pair lost 0.107 dB mean luma PSNR versus CNN. Avoid assuming the stronger edges represent recovered detail.

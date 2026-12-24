@@ -1,3 +1,4 @@
+from motion17 import moving_edges
 from motion16 import restore
 import argparse
 import time
@@ -68,7 +69,7 @@ def run(path, folder, modes, dev="auto", strength=0.6, checkpoint=None):
             torch.load(DETAIL_PATH, map_location="cpu", weights_only=True)
         )
         net.eval().to(dev, memory_format=torch.channels_last)
-    if set(modes) & {"cnn", "motion16"}:
+    if set(modes) & {"cnn", "motion16", "motion17"}:
         if not checkpoint or not Path(checkpoint).is_file():
             raise FileNotFoundError(
                 "CNN requires --checkpoint pointing to an existing V15 model"
@@ -90,7 +91,7 @@ def run(path, folder, modes, dev="auto", strength=0.6, checkpoint=None):
     try:
         for m in modes:
             enc[m] = Encoder(folder / (m + ".mp4"), path, meta, size)
-        need = set(modes) & {"on", "adaptive", "cnn", "motion16"}
+        need = set(modes) & {"on", "adaptive", "cnn", "motion16", "motion17"}
         seq = (
             windows(stream())
             if need
@@ -109,15 +110,20 @@ def run(path, folder, modes, dev="auto", strength=0.6, checkpoint=None):
             for m in modes:
                 v = base.copy()
                 b = base[:, :, 0]
-                if m in {"cnn", "motion16"}:
+                if m in {"cnn", "motion16", "motion17"}:
                     if learned is None:
                         x = features(
                             a, p[0] if p else None, q[0] if q else None, left_link, r
                         )
                         learned = predict(b, correct(cnn, x, dev), strength)
-                    v[:, :, 0] = (
-                        learned if m == "cnn" else restore(learned, (left_link, r))
-                    )
+                    if m == "motion17":
+                        v[:, :, 0] = moving_edges(
+                            learned, a, p[0] if p else None, q[0] if q else None
+                        )
+                    elif m == "motion16":
+                        v[:, :, 0] = restore(learned, (left_link, r))
+                    else:
+                        v[:, :, 0] = learned
                 elif m == "adaptive":
                     v[:, :, 0] = predict(
                         b, adj, strength * (0.65 + 0.35 * unit(limit(a) / 14))
@@ -151,7 +157,16 @@ if __name__ == "__main__":
     a.add_argument(
         "--modes",
         nargs="+",
-        choices=["cubic", "v14", "off", "on", "adaptive", "cnn", "motion16"],
+        choices=[
+            "cubic",
+            "v14",
+            "off",
+            "on",
+            "adaptive",
+            "cnn",
+            "motion16",
+            "motion17",
+        ],
         default=["v14"],
     )
     a.add_argument("--device", default="auto", choices=["auto", "cpu", "mps", "cuda"])
