@@ -1,2 +1,4 @@
 audit.py checktraining.py color15.py flow15.py inspect15.py learn15.py media15.py perf.py quality.py spatial15.py summarize.py test15.py test_extra15.py test_training15.py v15.py
 test_modes16.py
+motion16.py
+test_motion16.py
